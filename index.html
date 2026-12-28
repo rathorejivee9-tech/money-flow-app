@@ -17,20 +17,20 @@
       <div class="auth-brand">
         <div class="brand-badge">MF</div>
         <h1>Money Flow</h1>
-        <p id="auth-subtitle">Apna Google Apps Script Web App URL aur PIN enter karein</p>
+        <p id="auth-subtitle">App unlock karne ke liye apna PIN enter karein</p>
       </div>
       <form id="auth-form">
-        <div id="url-field-wrap" class="form-group">
+        <div id="url-field-wrap" class="form-group" style="display: none !important;">
           <label for="input-api-url">Apps Script Web App URL</label>
-          <input type="url" id="input-api-url" placeholder="https://script.google.com/macros/s/.../exec" required />
+          <input type="url" id="input-api-url" value="https://script.google.com/macros/s/AKfycbwc3D7Jg9Az4WtiSjCT20TjP6FERScgXLDeLQwQbm0jKMnTXQg3uPlQcJeEe6bvBCAQ/exec" />
         </div>
         <div class="form-group">
           <label for="input-pin">Secret PIN</label>
-          <input type="password" id="input-pin" inputmode="numeric" placeholder="Enter PIN (e.g. 1234)" required />
+          <input type="password" id="input-pin" inputmode="numeric" placeholder="Enter Secret PIN" required />
         </div>
         <div id="auth-error" class="error-msg hidden"></div>
-        <button type="submit" id="auth-submit-btn" class="btn-primary full-width">Connect &amp; Sync</button>
-        <button type="button" id="auth-reset-url" class="btn-text full-width hidden">Change Web App URL</button>
+        <button type="submit" id="auth-submit-btn" class="btn-primary full-width">Unlock Money Flow</button>
+        <button type="button" id="auth-reset-url" class="btn-text full-width hidden" style="display: none !important;">Change Web App URL</button>
       </form>
     </div>
   </div>
