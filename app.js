@@ -1,7 +1,9 @@
 /**
- * MONEY FLOW — PWA Frontend
- * Connected to Google Apps Script (Single Sheet: Bank Of Baroda + Bank Of India)
+- MONEY FLOW — PWA Frontend
+- Connected to Google Apps Script (Single Sheet: Bank Of Baroda + Bank Of India)
  */
+
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwc3D7Jg9Az4WtiSjCT20TjP6FERScgXLDeLQwQbm0jKMnTXQg3uPlQcJeEe6bvBCAQ/exec';
 
 const STORAGE = {
   URL: 'mf_api_url',
@@ -12,7 +14,7 @@ const STORAGE = {
 };
 
 const STATE = {
-  apiUrl: localStorage.getItem(STORAGE.URL) || '',
+  apiUrl: DEFAULT_API_URL,
   pin: localStorage.getItem(STORAGE.PIN) || '',
   data: null,
   activeView: 'home', // tabs: business, personal, home, homeexp, receivable | pages: banks, family, transfers, other, audit, uncategorized, settings
@@ -47,7 +49,9 @@ function bootApp() {
     try { STATE.data = JSON.parse(savedCache); } catch (_) {}
   }
 
-  if (!STATE.apiUrl || !STATE.pin) {
+  STATE.apiUrl = DEFAULT_API_URL;
+
+  if (!STATE.pin) {
     showAuthScreen(false);
     return;
   }
@@ -68,23 +72,17 @@ function showAuthScreen(isUnlockOnly) {
   const sub = document.getElementById('auth-subtitle');
   const btn = document.getElementById('auth-submit-btn');
 
-  urlInput.value = STATE.apiUrl;
+  if (urlWrap) urlWrap.classList.add('hidden');
+  if (urlInput) {
+    urlInput.value = DEFAULT_API_URL;
+    urlInput.required = false;
+  }
+  if (resetBtn) resetBtn.classList.add('hidden');
+
   pinInput.value = '';
   document.getElementById('auth-error').classList.add('hidden');
-
-  if (isUnlockOnly && STATE.apiUrl) {
-    urlWrap.classList.add('hidden');
-    urlInput.required = false;
-    resetBtn.classList.remove('hidden');
-    sub.textContent = 'Apna PIN enter karke Money Flow unlock karein';
-    btn.textContent = 'Unlock App';
-  } else {
-    urlWrap.classList.remove('hidden');
-    urlInput.required = true;
-    resetBtn.classList.add('hidden');
-    sub.textContent = 'Apna Google Apps Script Web App URL aur PIN enter karein';
-    btn.textContent = 'Connect & Sync';
-  }
+  sub.textContent = 'App unlock karne ke liye apna Secret PIN enter karein';
+  btn.textContent = 'Unlock Money Flow';
 }
 
 function launchMainApp() {
@@ -181,34 +179,34 @@ function updateBadges() {
 // EVENTS
 // ==========================================
 function bindGlobalEvents() {
-  // Auth form
+  // Auth form (PIN-only with hardcoded URL)
   document.getElementById('auth-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = document.getElementById('auth-error');
     const btn = document.getElementById('auth-submit-btn');
     errEl.classList.add('hidden');
 
-    const urlHidden = document.getElementById('url-field-wrap').classList.contains('hidden');
-    const urlVal = urlHidden ? STATE.apiUrl : document.getElementById('input-api-url').value.trim();
+    const urlVal = DEFAULT_API_URL;
     const pinVal = document.getElementById('input-pin').value.trim();
 
-    if (urlHidden && STATE.pin) {
-      if (pinVal !== STATE.pin) {
-        errEl.textContent = 'Galat PIN. Dobara try karein.';
-        errEl.classList.remove('hidden');
-        return;
-      }
+    if (!pinVal) {
+      errEl.textContent = 'Apna PIN enter karein.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    if (STATE.pin && pinVal === STATE.pin && STATE.data) {
       launchMainApp();
       return;
     }
 
     btn.disabled = true;
-    btn.textContent = 'Verifying...';
+    btn.textContent = 'Verifying PIN...';
     try {
       const sep = urlVal.includes('?') ? '&' : '?';
       const res = await fetch(`${urlVal}${sep}token=${encodeURIComponent(pinVal)}&t=${Date.now()}`);
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || 'Invalid PIN or URL');
+      if (!json.ok) throw new Error(json.error || 'Galat PIN hai');
 
       STATE.apiUrl = urlVal;
       STATE.pin = pinVal;
@@ -218,17 +216,18 @@ function bindGlobalEvents() {
       localStorage.setItem(STORAGE.CACHE, JSON.stringify(json));
       launchMainApp();
     } catch (err) {
-      errEl.textContent = 'Connect nahi hua: ' + err.message;
+      errEl.textContent = 'Unlock nahi hua: ' + err.message;
       errEl.classList.remove('hidden');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Connect & Sync';
+      btn.textContent = 'Unlock Money Flow';
     }
   });
 
-  document.getElementById('auth-reset-url').addEventListener('click', () => {
-    showAuthScreen(false);
-  });
+  const resetBtn = document.getElementById('auth-reset-url');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => showAuthScreen(true));
+  }
 
   // Topbar menu & sync
   document.getElementById('btn-menu').addEventListener('click', openDrawer);
@@ -570,7 +569,6 @@ function renderExpenseView(el, type) {
   const search = (isPersonal ? STATE.personalSearch : STATE.homeExpSearch).toLowerCase();
   const months = getMonthsList();
 
-  // Only Debit expenses (Home Exp excludes income as requested)
   let txns = getTxns().filter((t) => {
     if (t.debit <= 0) return false;
     return isPersonal
@@ -590,7 +588,6 @@ function renderExpenseView(el, type) {
 
   const totalSpend = txns.reduce((s, t) => s + t.debit, 0);
 
-  // Group top purposes for visual bars
   const groupMap = {};
   txns.forEach((t) => {
     const label = (t.purpose || 'Other').split('-')[0].split('(')[0].trim().slice(0, 26) || 'Other';
@@ -866,10 +863,10 @@ function renderSettingsPage(el) {
       </div>
       <div class="list-row">
         <div>
-          <div class="row-title">Change Web App URL / PIN</div>
-          <div class="row-sub">Naya deployment URL ya PIN update karein</div>
+          <div class="row-title">Re-enter Secret PIN</div>
+          <div class="row-sub">Naya PIN set kiya ho to yahan se verify karein</div>
         </div>
-        <button class="btn-sm btn-outline" onclick="showAuthScreen(false)">Update</button>
+        <button class="btn-sm btn-outline" onclick="showAuthScreen(true)">Verify PIN</button>
       </div>
     </div>
   `;
