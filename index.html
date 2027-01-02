@@ -3,41 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0F172A" />
+  <meta name="theme-color" content="#0B1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Money Flow</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <!-- SETUP / LOGIN SCREEN -->
+<body class="dark">
+  <!-- AUTH SCREEN -->
   <div id="auth-screen" class="auth-screen hidden">
     <div class="auth-card">
       <div class="auth-brand">
         <div class="brand-badge">MF</div>
         <h1>Money Flow</h1>
-        <p id="auth-subtitle">App unlock karne ke liye apna PIN enter karein</p>
+        <p id="auth-subtitle">App unlock karne ke liye apna Secret PIN enter karein</p>
       </div>
       <form id="auth-form">
-        <div id="url-field-wrap" class="form-group" style="display: none !important;">
-          <label for="input-api-url">Apps Script Web App URL</label>
-          <input type="url" id="input-api-url" value="https://script.google.com/macros/s/AKfycbwc3D7Jg9Az4WtiSjCT20TjP6FERScgXLDeLQwQbm0jKMnTXQg3uPlQcJeEe6bvBCAQ/exec" />
-        </div>
         <div class="form-group">
           <label for="input-pin">Secret PIN</label>
           <input type="password" id="input-pin" inputmode="numeric" placeholder="Enter Secret PIN" required />
         </div>
         <div id="auth-error" class="error-msg hidden"></div>
         <button type="submit" id="auth-submit-btn" class="btn-primary full-width">Unlock Money Flow</button>
-        <button type="button" id="auth-reset-url" class="btn-text full-width hidden" style="display: none !important;">Change Web App URL</button>
       </form>
     </div>
   </div>
 
   <!-- MAIN APP SHELL -->
   <div id="app-shell" class="app-shell hidden">
-    <!-- TOP APP BAR -->
     <header class="topbar">
       <div class="topbar-left">
         <button id="btn-menu" class="icon-btn" aria-label="Menu">
@@ -53,14 +47,14 @@
       </div>
     </header>
 
-    <!-- SLIDE-OUT SIDE NAVIGATION DRAWER -->
+    <!-- SIDE DRAWER -->
     <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
     <aside id="side-drawer" class="side-drawer" aria-hidden="true">
       <div class="drawer-header">
         <div class="drawer-user">
-          <div class="avatar">JR</div>
+          <div class="avatar">HR</div>
           <div>
-            <div class="drawer-name">Jeevan Singh Rathore</div>
+            <div class="drawer-name">Hari Om Singh Rathore</div>
             <div class="drawer-sub" id="drawer-sync-time">Auto-Sync Always ON</div>
           </div>
         </div>
@@ -68,21 +62,9 @@
 
       <div class="drawer-body">
         <div class="drawer-section-label">SHEET PAGES</div>
-        <button class="drawer-item" data-page="banks">
-          <span class="di-icon">🏦</span><span>Bank Accounts (Auto In/Out)</span>
-        </button>
-        <button class="drawer-item" data-page="family">
-          <span class="di-icon">👨‍👩‍👧</span><span>Family Funds</span>
-        </button>
-        <button class="drawer-item" data-page="transfers">
-          <span class="di-icon">⇄</span><span>Transfers &amp; Settlements</span>
-        </button>
-        <button class="drawer-item" data-page="other">
-          <span class="di-icon">💰</span><span>Other Income &amp; Charges</span>
-        </button>
-        <button class="drawer-item" data-page="audit">
-          <span class="di-icon">📄</span><span>Master Audit &amp; CA Report</span>
-        </button>
+        <button class="drawer-item" data-page="banks"><span class="di-icon">🏦</span><span>Bank Accounts (BOB &amp; BOI)</span></button>
+        <button class="drawer-item" data-page="other"><span class="di-icon">💰</span><span>Other &amp; Banking</span></button>
+        <button class="drawer-item" data-page="audit"><span class="di-icon">📄</span><span>Master Audit Summary</span></button>
 
         <div class="drawer-divider"></div>
         <div class="drawer-section-label">APP TOOLS</div>
@@ -90,27 +72,21 @@
           <span class="di-icon">⚠️</span><span>Uncategorized Alerts</span>
           <span id="badge-uncat" class="badge-red hidden">0</span>
         </button>
-        <button class="drawer-item" id="btn-export-csv">
-          <span class="di-icon">📥</span><span>Export Full CSV Backup</span>
-        </button>
-        <button class="drawer-item" id="btn-toggle-theme">
-          <span class="di-icon">🌙</span><span id="theme-label">Dark Mode</span>
-        </button>
-        <button class="drawer-item" data-page="settings">
-          <span class="di-icon">⚙️</span><span>Settings &amp; PIN Lock</span>
-        </button>
+        <button class="drawer-item" id="btn-export-csv"><span class="di-icon">📥</span><span>Export Full CSV Backup</span></button>
+        <button class="drawer-item" id="btn-toggle-theme"><span class="di-icon">☀️</span><span id="theme-label">Light Mode</span></button>
+        <button class="drawer-item" data-page="settings"><span class="di-icon">⚙️</span><span>Settings &amp; PIN Lock</span></button>
       </div>
 
       <div class="drawer-footer">
-        <span>Money Flow v1.0</span>
+        <span>Money Flow v2.0</span>
         <button id="btn-lock-now" class="btn-text-sm">Lock App</button>
       </div>
     </aside>
 
-    <!-- MAIN SCROLLABLE CONTENT -->
+    <!-- MAIN CONTENT -->
     <main id="main-content" class="main-content"></main>
 
-    <!-- 5-TAB BOTTOM NAVIGATION (CENTER RAISED HOME) -->
+    <!-- 5-TAB BOTTOM NAVIGATION -->
     <nav class="bottom-nav" id="bottom-nav">
       <button class="nav-item" data-tab="business">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
@@ -130,14 +106,14 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         <span>Home Exp</span>
       </button>
-      <button class="nav-item" data-tab="receivable">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>Receivable</span>
+      <button class="nav-item" data-tab="cashbook">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>
+        <span>Cashbook</span>
       </button>
     </nav>
   </div>
 
-  <!-- MODAL OVERLAY -->
+  <!-- MODAL -->
   <div id="modal-overlay" class="modal-overlay hidden">
     <div class="modal-sheet" id="modal-sheet">
       <div class="modal-header">
@@ -148,9 +124,7 @@
     </div>
   </div>
 
-  <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
-
   <script src="app.js"></script>
 </body>
 </html>
